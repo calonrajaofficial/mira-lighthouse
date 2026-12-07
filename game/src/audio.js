@@ -1,6 +1,15 @@
 // All sound is synthesized with Web Audio: no audio files, no network.
 // The context is created on the first user gesture (browsers block sound
 // before that) and the ambient wind is a looped, filtered noise buffer.
+//
+// QA FIX (2026-12-07, vs submitted build): this file previously defined
+// `unlock()` TWICE in the returned object — once to create/resume the
+// AudioContext, once as the three-note "unlock" sound. In JS the second
+// definition silently overwrites the first, so `audio.unlock()` never
+// created a context, `ctx` stayed null forever, and EVERY sound in the
+// game (clicks, pickups, wind, win fanfare) was dead. Fixed by renaming
+// the sound to `unlockSound()`; see main.js soundFor() for the matching
+// call-site change. No other logic changed.
 export function createAudio() {
   let ctx = null;
   let master = null;
@@ -97,7 +106,9 @@ export function createAudio() {
     wrong() {
       tone(160, 0.22, 'sawtooth', 0.1, 0, 110);
     },
-    unlock() {
+    // QA FIX: was named `unlock()` — a duplicate key that overwrote the
+    // gesture-unlock above and killed all audio. Renamed, nothing else changed.
+    unlockSound() {
       tone(220, 0.1, 'square', 0.1);
       tone(330, 0.1, 'square', 0.1, 0.09);
       tone(440, 0.16, 'square', 0.1, 0.18);

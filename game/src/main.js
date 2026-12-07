@@ -4,6 +4,12 @@
 // ?seed=N fixes the dust and glints. ?shot=start|play|end (with &seed=N)
 // stages that scene instead of running the loop, paints it twice and sets
 // window.__shotReady for a screenshot.
+//
+// QA FIX (2026-12-07, vs submitted build): soundFor() called
+// audio.unlock() for the 'unlock' result — after the audio.js fix that
+// name is the gesture-unlock (creates the AudioContext), and the sound
+// itself is audio.unlockSound(). Call-site updated accordingly; no other
+// logic changed.
 import { BEST_KEY, INVENTORY, STEP } from './config.js';
 import { createRandom } from './random.js';
 import { createAudio } from './audio.js';
@@ -84,7 +90,7 @@ function runGame() {
 
   function soundFor(result) {
     if (result === 'pickup') audio.pickup();
-    else if (result === 'unlock') audio.unlock();
+    else if (result === 'unlock') audio.unlockSound();
     else if (result === 'light') audio.light();
     else if (result === 'win') audio.win();
     else if (result === 'wrong') audio.wrong();

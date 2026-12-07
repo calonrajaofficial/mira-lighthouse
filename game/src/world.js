@@ -73,16 +73,16 @@ export function createWorld(rng) {
 
   function burst(x, y, color, count, speed) {
     for (let i = 0; i < count; i += 1) {
-      const angle = Math.random() * Math.PI * 2;
-      const v = speed * (0.4 + Math.random() * 0.8);
+      const angle = dustRng() * Math.PI * 2;
+      const v = speed * (0.4 + dustRng() * 0.8);
       world.particles.push({
         x, y,
         vx: Math.cos(angle) * v,
         vy: Math.sin(angle) * v - 30,
-        life: 0.5 + Math.random() * 0.5,
+        life: 0.5 + dustRng() * 0.5,
         max: 1,
         color,
-        size: 2 + Math.random() * 3,
+        size: 2 + dustRng() * 3,
       });
     }
   }
@@ -202,7 +202,7 @@ export function createWorld(rng) {
         { id: 'oil', x: 300, y: 400, w: 110, h: 80, label: 'Oil Can', take: 'oil', examine: '"Whale oil, the good kind. The lamp drinks a gallon a night."', glow: true },
         { id: 'matches', x: 440, y: 420, w: 90, h: 60, label: 'Matchbox', take: 'matches', examine: '"Matches, dry as tinder. One strike is all a wick needs."', glow: true },
         { id: 'workbench', x: 240, y: 380, w: 340, h: 150, label: 'Workbench', examine: '"My grandfather built this bench. Every tool has its place — and the oil and matches are right where he left them."', glow: false },
-        { id: 'window', x: 960, y: 70, w: 200, h: 190, label: 'Round Window', examine: '"The moon is high and the sea is black. Dawn comes in minutes — the ships will be blind without our light."', glow: false },
+        { id: 'window', x: 960, y: 70, w: 120, h: 130, label: 'Round Window', examine: '"The moon is high and the sea is black. Dawn comes in minutes — the ships will be blind without our light."', glow: false },
         { id: 'door', x: 1090, y: 210, w: 130, h: 300, label: 'Stair Door', exit: 'stairs', exitLine: '"Up the winding stair — the lantern room is at the very top."', glow: true },
         { id: 'mira', x: 90, y: 330, w: 110, h: 220, label: 'Mira', examine: '', glow: false },
       ],
@@ -264,6 +264,8 @@ export function createWorld(rng) {
     world.particles = [];
     world.popups = [];
     world.shake = 0;
+    world.beamAngle = 0; // QA M-3: reset beam sweep on replay
+    world.hover = null; // QA M-3: drop stale hovered hotspot on replay
     say('Mira', 'The great lamp has gone dark, and dawn is coming. We must relight it — before the ships reach the rocks.');
   }
 
@@ -297,7 +299,7 @@ export function createWorld(rng) {
       d.x += Math.sin(world.time * 0.7 + d.phase) * 6 * dt;
       if (d.y > 592) {
         d.y = -4;
-        d.x = Math.random() * 1280;
+        d.x = dustRng() * 1280; // QA M-4: seeded dust, was Math.random()
       }
     }
     if (world.shake > 0) world.shake = Math.max(0, world.shake - dt * 30);
